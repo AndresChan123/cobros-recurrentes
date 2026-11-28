@@ -1,0 +1,15 @@
+{
+  "fecha_ejecucion": "2026-11-28T03:50:00.629Z",
+  "zona_horaria": "America/Merida",
+  "usuarios_simultaneos": 30,
+  "total_peticiones": 180,
+  "peticiones_exitosas": 180,
+  "peticiones_fallidas": 0,
+  "tiempo_total_lote_ms": 725.18,
+  "latencia_min_ms": 55.7,
+  "latencia_promedio_ms": 119.77,
+  "latencia_p95_ms": 262.2,
+  "latencia_max_ms": 270.73,
+  "umbral_maximo_permitido_ms": 3000,
+  "criterio_aprobado": true
+}

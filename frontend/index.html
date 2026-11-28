@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cobros Recurrentes PyME | Seguimiento de Cartera Local</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="notificacion" class="notificacion oculto" role="status" aria-live="polite"></div>
+
+  <!-- VISTA DE INICIO DE SESIÓN -->
+  <section id="vista-login" class="contenedor-login">
+    <div class="tarjeta-login">
+      <div class="marca-login">
+        <div class="icono-marca">CR</div>
+        <div>
+          <h1>Cobros Recurrentes PyME</h1>
+          <span class="texto-secundario">Control sencillo de pagos periódicos</span>
+        </div>
+      </div>
+      <p class="subtitulo-login">
+        Inicie sesión como dueño o encargado para administrar clientes, planes, recordatorios y cartera vencida.
+      </p>
+
+      <form id="form-login" novalidate>
+        <div class="campo-form">
+          <label for="login-correo">Correo electrónico</label>
+          <input
+            type="email"
+            id="login-correo"
+            name="correo"
+            placeholder="admin@gimnasio-demo.local"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="campo-form">
+          <label for="login-password">Contraseña</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" id="btn-entrar" class="btn btn-primario btn-bloque">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <div class="credenciales-demo">
+        <strong>Entorno de demostración (datos ficticios):</strong><br />
+        Dueño: <code>admin@gimnasio-demo.local</code><br />
+        Encargada: <code>encargada@gimnasio-demo.local</code><br />
+        Contraseña: <code>DemoCobros2026!</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="vista-app" class="oculto">
+    <header class="encabezado-app">
+      <div class="encabezado-titulo">
+        <h2 id="header-negocio">Mi Negocio Local</h2>
+        <div class="encabezado-meta">
+          Zona horaria: <strong id="header-tz">America/Merida</strong> · Corte:
+          <strong id="header-fecha">--</strong>
+        </div>
+      </div>
+      <div class="encabezado-usuario">
+        <span id="header-usuario-nombre">Usuario</span>
+        <span id="header-usuario-rol" class="etiqueta-rol">Dueño</span>
+        <button type="button" id="btn-cerrar-sesion" class="btn btn-secundario btn-chico">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <nav class="barra-navegacion" aria-label="Secciones principales">
+      <button type="button" class="tab-btn activo" data-vista="seccion-cobros">Panel de Cobros</button>
+      <button type="button" class="tab-btn" data-vista="seccion-clientes">Clientes</button>
+      <button type="button" class="tab-btn" data-vista="seccion-planes">Planes de Cobro</button>
+      <button type="button" class="tab-btn" data-vista="seccion-recordatorios">Recordatorios y Plantillas</button>
+      <button type="button" class="tab-btn" data-vista="seccion-reportes">Cartera Vencida</button>
+    </nav>
+
+    <main class="contenedor-principal">
+      <!-- 1. PANEL DE COBROS -->
+      <section id="seccion-cobros" class="vista-seccion">
+        <div class="cabecera-vista">
+          <div>
+            <h3>Panel de Cobros e Historial</h3>
+            <p class="texto-secundario">
+              Consulte cargos pendientes, vencidos y pagados; registre pagos o envíe avisos con un clic.
+            </p>
+          </div>
+          <button type="button" id="btn-refrescar-cobros" class="btn btn-secundario">
+            Actualizar panel
+          </button>
+        </div>
+
+        <div class="grid-resumen">
+          <div class="tarjeta-metrica vencido">
+            <div class="metrica-etiqueta">Cobros vencidos</div>
+            <div class="metrica-valor" id="metrica-vencidos-monto">$0.00</div>
+            <div class="metrica-detalle"><span id="metrica-vencidos-conteo">0</span> cargo(s) con atraso</div>
+          </div>
+          <div class="tarjeta-metrica pendiente">
+            <div class="metrica-etiqueta">Cobros pendientes</div>
+            <div class="metrica-valor" id="metrica-pendientes-monto">$0.00</div>
+            <div class="metrica-detalle"><span id="metrica-pendientes-conteo">0</span> cargo(s) al corriente</div>
+          </div>
+          <div class="tarjeta-metrica pagado">
+            <div class="metrica-etiqueta">Cobros pagados</div>
+            <div class="metrica-valor" id="metrica-pagados-monto">$0.00</div>
+            <div class="metrica-detalle"><span id="metrica-pagados-conteo">0</span> pago(s) en historial</div>
+          </div>
+        </div>
+
+        <div class="panel-blanco">
+          <div class="barra-filtros">
+            <div class="grupo-botones-filtro" role="group" aria-label="Filtrar por estado">
+              <button type="button" class="filtro-estado-btn activo" data-estado="todos">Todos</button>
+              <button type="button" class="filtro-estado-btn" data-estado="pendiente">Pendientes</button>
+              <button type="button" class="filtro-estado-btn" data-estado="vencido">Vencidos</button>
+              <button type="button" class="filtro-estado-btn" data-estado="pagado">Pagados</button>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <input
+                type="search"
+                id="buscar-cobros"
+                placeholder="Buscar cliente o concepto..."
+                style="padding:0.48rem 0.75rem; border:1px solid #dce1e7; border-radius:8px;"
+              />
+            </div>
+          </div>
+
+          <div class="contenedor-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Concepto / Frecuencia</th>
+                  <th>Vencimiento</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-cobros-body">
+                <tr><td colspan="6" class="fila-vacia">Cargando cobros...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-blanco">
+          <h4>Historial reciente de pagos registrados</h4>
+          <div class="contenedor-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha de pago</th>
+                  <th>Cliente</th>
+                  <th>Concepto</th>
+                  <th>Método</th>
+                  <th>Referencia</th>
+                  <th>Monto</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-historial-body">
+                <tr><td colspan="6" class="fila-vacia">Sin pagos registrados aún.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CLIENTES -->
+      <section id="seccion-clientes" class="vista-seccion oculto">
+        <div class="cabecera-vista">
+          <div>
+            <h3>Directorio de Clientes</h3>
+            <p class="texto-secundario">
+              Registre alumnos, socios, inquilinos o clientes recurrentes con teléfono y correo de contacto.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-dos-columnas">
+          <div class="panel-blanco">
+            <h4 id="titulo-form-cliente">Nuevo cliente</h4>
+            <form id="form-cliente">
+              <input type="hidden" id="cliente-id-edicion" value="" />
+              <div class="campo-form">
+                <label for="cliente-nombre">Nombre completo o negocio *</label>
+                <input type="text" id="cliente-nombre" required maxlength="150" placeholder="Ej. Ana María López" />
+              </div>
+              <div class="campo-form">
+                <label for="cliente-telefono">Teléfono celular (WhatsApp) *</label>
+                <input type="tel" id="cliente-telefono" required maxlength="20" placeholder="Ej. 9991234567" />
+              </div>
+              <div class="campo-form">
+                <label for="cliente-correo">Correo electrónico</label>
+                <input type="email" id="cliente-correo" maxlength="150" placeholder="cliente@ejemplo.local" />
+              </div>
+              <div class="campo-form">
+                <label for="cliente-notas">Notas (horario, nivel, local, etc.)</label>
+                <textarea id="cliente-notas" rows="3" maxlength="1000" placeholder="Observaciones opcionales"></textarea>
+              </div>
+              <label class="campo-checkbox">
+                <input type="checkbox" id="cliente-privacidad" checked required />
+                <span>
+                  Confirmo que el titular fue informado y aceptó el
+                  <button type="button" id="btn-abrir-privacidad" class="enlace-texto">Aviso de Privacidad (LFPDPPP)</button>.
+                </span>
+              </label>
+              <div style="display:flex; gap:0.5rem;">
+                <button type="submit" class="btn btn-primario" id="btn-guardar-cliente">Guardar cliente</button>
+                <button type="button" class="btn btn-secundario oculto" id="btn-cancelar-cliente">Cancelar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-blanco">
+            <div class="barra-filtros">
+              <h4 style="margin-bottom:0;">Clientes activos</h4>
+              <input
+                type="search"
+                id="buscar-clientes"
+                placeholder="Buscar por nombre, correo o teléfono..."
+                style="padding:0.48rem 0.75rem; border:1px solid #dce1e7; border-radius:8px; min-width:240px;"
+              />
+            </div>
+            <div class="contenedor-tabla">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Notas</th>
+                    <th>Planes</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-clientes-body">
+                  <tr><td colspan="6" class="fila-vacia">Cargando clientes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PLANES DE COBRO -->
+      <section id="seccion-planes" class="vista-seccion oculto">
+        <div class="cabecera-vista">
+          <div>
+            <h3>Planes de Cobro Recurrente</h3>
+            <p class="texto-secundario">
+              Asigne membresías, colegiaturas, entregas o rentas con cálculo automático de la siguiente fecha de cobro.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-dos-columnas">
+          <div class="panel-blanco">
+            <h4>Asignar plan a cliente</h4>
+            <form id="form-plan">
+              <div class="campo-form">
+                <label for="plan-cliente">Cliente *</label>
+                <select id="plan-cliente" required>
+                  <option value="">Seleccione un cliente...</option>
+                </select>
+              </div>
+              <div class="campo-form">
+                <label for="plan-concepto">Concepto del servicio *</label>
+                <input type="text" id="plan-concepto" required maxlength="150" placeholder="Ej. Membresía Mensual Gimnasio" />
+              </div>
+              <div class="campo-form">
+                <label for="plan-monto">Monto por periodo (MXN) *</label>
+                <input type="number" id="plan-monto" required min="1" step="0.01" placeholder="650.00" />
+              </div>
+              <div class="campo-form">
+                <label for="plan-frecuencia">Frecuencia de cobro *</label>
+                <select id="plan-frecuencia" required>
+                  <option value="mensual">Mensual (+1 mes calendario)</option>
+                  <option value="quincenal">Quincenal (+15 días)</option>
+                  <option value="semanal">Semanal (+7 días)</option>
+                </select>
+              </div>
+              <div class="campo-form">
+                <label for="plan-fecha-inicio">Fecha de inicio *</label>
+                <input type="date" id="plan-fecha-inicio" required />
+              </div>
+              <div class="campo-form">
+                <label for="plan-dias-previos">Días de aviso antes del vencimiento</label>
+                <input type="number" id="plan-dias-previos" min="0" max="15" value="3" />
+              </div>
+              <button type="submit" class="btn btn-primario btn-bloque">Crear plan y programar cobro</button>
+            </form>
+          </div>
+
+          <div class="panel-blanco">
+            <h4>Planes activos y próxima fecha programada</h4>
+            <div class="contenedor-tabla">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Concepto</th>
+                    <th>Monto</th>
+                    <th>Frecuencia</th>
+                    <th>Inicio</th>
+                    <th>Siguiente cobro</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-planes-body">
+                  <tr><td colspan="6" class="fila-vacia">Cargando planes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. RECORDATORIOS Y PLANTILLAS -->
+      <section id="seccion-recordatorios" class="vista-seccion oculto">
+        <div class="cabecera-vista">
+          <div>
+            <h3>Recordatorios Automáticos y Plantillas</h3>
+            <p class="texto-secundario">
+              La tarea diaria envía avisos por correo (SMTP) a las 08:00 AM (Mérida) y prepara enlaces <code>wa.me</code> para WhatsApp.
+            </p>
+          </div>
+          <button type="button" id="btn-ejecutar-recordatorios" class="btn btn-primario">
+            Ejecutar revisión diaria ahora
+          </button>
+        </div>
+
+        <div class="panel-blanco">
+          <h4>Variables dinámicas disponibles en las plantillas</h4>
+          <div class="etiquetas-variables">
+            <code>{{cliente}}</code>
+            <code>{{negocio}}</code>
+            <code>{{concepto}}</code>
+            <code>{{monto}}</code>
+            <code>{{fecha_vencimiento}}</code>
+            <code>{{dias_atraso}}</code>
+          </div>
+          <div id="contenedor-plantillas" class="grid-dos-columnas" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+            <p class="texto-secundario">Cargando plantillas...</p>
+          </div>
+        </div>
+
+        <div class="panel-blanco">
+          <h4>Bitácora de recordatorios enviados</h4>
+          <div class="contenedor-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha envío</th>
+                  <th>Cliente</th>
+                  <th>Concepto</th>
+                  <th>Tipo</th>
+                  <th>Destinatario</th>
+                  <th>Resultado</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-bitacora-body">
+                <tr><td colspan="6" class="fila-vacia">Sin envíos registrados en la bitácora.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. REPORTE DE CARTERA VENCIDA -->
+      <section id="seccion-reportes" class="vista-seccion oculto">
+        <div class="cabecera-vista">
+          <div>
+            <h3>Reporte de Cartera Vencida</h3>
+            <p class="texto-secundario">
+              Detalle de clientes con pagos atrasados, días de mora y exportación directa a Excel o PDF.
+            </p>
+          </div>
+          <div class="acciones-fila">
+            <button type="button" id="btn-exportar-excel" class="btn btn-primario">
+              Exportar a Excel (.xlsx)
+            </button>
+            <button type="button" id="btn-exportar-pdf" class="btn btn-secundario">
+              Exportar a PDF (.pdf)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-resumen">
+          <div class="tarjeta-metrica vencido">
+            <div class="metrica-etiqueta">Total adeudado</div>
+            <div class="metrica-valor" id="rep-total-adeudado">$0.00</div>
+            <div class="metrica-detalle">Suma exacta de cobros vencidos</div>
+          </div>
+          <div class="tarjeta-metrica pendiente">
+            <div class="metrica-etiqueta">Cobros vencidos</div>
+            <div class="metrica-valor" id="rep-total-cobros">0</div>
+            <div class="metrica-detalle"><span id="rep-clientes-adeudo">0</span> cliente(s) con adeudo</div>
+          </div>
+          <div class="tarjeta-metrica">
+            <div class="metrica-etiqueta">Promedio de atraso</div>
+            <div class="metrica-valor"><span id="rep-promedio-dias">0</span> días</div>
+            <div class="metrica-detalle">Corte: <span id="rep-fecha-corte">--</span></div>
+          </div>
+        </div>
+
+        <div class="panel-blanco">
+          <div class="contenedor-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Cliente</th>
+                  <th>Teléfono</th>
+                  <th>Concepto</th>
+                  <th>Venció el</th>
+                  <th>Días de atraso</th>
+                  <th>Monto adeudado</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-cartera-body">
+                <tr><td colspan="7" class="fila-vacia">Cargando cartera vencida...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie-pagina">
+      Sistema de seguimiento de cobros recurrentes para pymes locales · v1.0.0 ·
+      <button type="button" id="btn-footer-privacidad" class="enlace-texto">Aviso de Privacidad (LFPDPPP)</button>
+    </footer>
+  </div>
+
+  <!-- MODAL PARA REGISTRAR PAGO -->
+  <div id="modal-pago" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pago">
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h4 id="titulo-modal-pago" style="margin:0;">Registrar recepción de pago</h4>
+        <button type="button" id="btn-cerrar-modal-pago" class="btn btn-secundario btn-chico">Cerrar</button>
+      </div>
+      <p id="resumen-modal-pago" class="texto-secundario" style="margin-bottom:1rem;"></p>
+      <form id="form-registrar-pago">
+        <input type="hidden" id="pago-cobro-id" />
+        <div class="campo-form">
+          <label for="pago-metodo">Método de pago</label>
+          <select id="pago-metodo" required>
+            <option value="efectivo">Efectivo en mostrador</option>
+            <option value="transferencia">Transferencia SPEI</option>
+            <option value="tarjeta">Tarjeta débito / crédito</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="campo-form">
+          <label for="pago-referencia">Referencia o folio de recibo (opcional)</label>
+          <input type="text" id="pago-referencia" maxlength="120" placeholder="Ej. SPEI-4421 o Recibo #18" />
+        </div>
+        <div class="campo-form">
+          <label for="pago-notas">Notas adicionales (opcional)</label>
+          <textarea id="pago-notas" rows="2" maxlength="500" placeholder="Ej. Pagó puntual en recepción"></textarea>
+        </div>
+        <div class="modal-pie">
+          <button type="button" id="btn-cancelar-modal-pago" class="btn btn-secundario">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Confirmar pago y programar siguiente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE AVISO DE PRIVACIDAD (LFPDPPP) -->
+  <div id="modal-privacidad" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-privacidad">
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h4 id="titulo-privacidad" style="margin:0;">Aviso de Privacidad Simplificado (LFPDPPP)</h4>
+        <button type="button" id="btn-cerrar-privacidad" class="btn btn-secundario btn-chico">Entendido</button>
+      </div>
+      <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+        En cumplimiento con la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong>,
+        el establecimiento responsable informa que los datos recabados (nombre, número telefónico, correo electrónico y notas operativas del servicio)
+        se utilizan exclusivamente para:
+      </p>
+      <ul style="padding-left:1.25rem; font-size:0.88rem; color:#334155; margin-bottom:0.85rem;">
+        <li>Administrar su suscripción, membresía, curso, entrega periódica o contrato de arrendamiento.</li>
+        <li>Enviar recordatorios preventivos y avisos de vencimiento por correo electrónico o WhatsApp.</li>
+        <li>Llevar el control interno de pagos realizados y comprobantes.</li>
+      </ul>
+      <p style="font-size:0.85rem; color:#495057;">
+        Sus datos personales no se transfieren a terceros ajenos al servicio. El titular puede ejercer sus derechos ARCO
+        (Acceso, Rectificación, Cancelación u Oposición) solicitándolo directamente al encargado del negocio.
+      </p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

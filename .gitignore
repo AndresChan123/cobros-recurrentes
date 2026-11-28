@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+backend/node_modules/
+
+# Variables de entorno y secretos (NUNCA subir al repositorio)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Cobertura y artefactos temporales de pruebas
+coverage/
+backend/coverage/
+.nyc_output/
+
+# Registros de ejecución
+logs/
+*.log
+npm-debug.log*
+
+# Empaquetados locales de entrega y archivos de sistema
+*.zip
+.tmp_empaquetado/
+Tarea de cierre proyecto.pdf
+Documento_Entrega_y_Cierre_Cobros_Recurrentes*.pdf
+.DS_Store
+Thumbs.db
